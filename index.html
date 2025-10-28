@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C# Best Practices: Naming Standards, Code Analyzers, & Coding Standards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            overflow-x: hidden;
+        }
+
+        .slide {
+            display: none;
+            min-height: 100vh;
+            padding: 40px;
+            padding-right: 380px; /* Space for sidebar (300px + 80px margin) */
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #252526;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        h1 {
+            color: #4EC9B0;
+            border-bottom: 3px solid #007acc;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #4FC1FF;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        h3 {
+            color: #C586C0;
+            margin: 15px 0;
+            font-size: 1.5em;
+        }
+
+        p {
+            margin: 15px 0;
+            font-size: 1.1em;
+        }
+
+        ul {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 10px 0;
+            font-size: 1.05em;
+        }
+
+        /* Navigation */
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #005a9e;
+        }
+
+        .nav-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 350px;
+            background: rgba(0, 122, 204, 0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            z-index: 100;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 300px;
+            height: 100vh;
+            background: #2d2d2d;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.3);
+        }
+
+        .sidebar-header {
+            background: #007acc;
+            padding: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-content {
+            padding: 10px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            background: #3e3e42;
+        }
+
+        .sidebar-item.active {
+            background: #37373d;
+            border-left-color: #007acc;
+            font-weight: bold;
+        }
+
+        .sidebar-item-number {
+            display: inline-block;
+            width: 30px;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        /* Code blocks */
+        .code-container {
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            margin: 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+
+        /* Syntax highlighting */
+        .keyword { color: #569CD6; }
+        .type { color: #4EC9B0; }
+        .string { color: #CE9178; }
+        .comment { color: #6A9955; }
+        .error { 
+            background-color: rgba(220, 53, 70, 0.15);
+            border-left: 3px solid #DC3545;
+            padding-left: 5px;
+        }
+        .error-label {
+            display: inline-block;
+            background: #DC3545;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+        .success { 
+            background-color: rgba(40, 167, 69, 0.15);
+            border-left: 3px solid #28A745;
+            padding-left: 5px;
+        }
+        .success-label {
+            display: inline-block;
+            background: #28A745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+
+        /* Info boxes */
+        .warning, .success, .danger, .info {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+
+        .warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-color: #ffc107;
+        }
+
+        .success {
+            background: rgba(40, 167, 69, 0.1);
+            border-color: #28a745;
+        }
+
+        .danger {
+            background: rgba(220, 53, 70, 0.1);
+            border-color: #dc3545;
+        }
+
+        .info {
+            background: rgba(23, 162, 184, 0.1);
+            border-color: #17a2b8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #1e1e1e;
+        }
+
+        th, td {
+            border: 1px solid #3c3c3c;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #007acc;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #252526;
+        }
+
+        a {
+            color: #4EC9B0;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .code-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        ul.checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul.checklist li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .takeaways {
+            background: rgba(0, 122, 204, 0.1);
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #007acc;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Slide Counter -->
+    <div class="slide-counter">
+        <span id="slide-num">1</span> / <span id="total-slides">46</span>
+    </div>
+
+    <!-- Slide 1: Title -->
+    <div class="slide active">
+        <h1>C# Best Practices: Naming Standards, Code Analyzers, & Coding Standards</h1>
+        <div class="info">
+            <p><strong>📚 Key Learning Objectives:</strong></p>
+            <ul class="checklist">
+                <li>Master C# naming conventions (PascalCase, camelCase, etc.)</li>
+                <li>Understand and configure code analyzers (Roslyn analyzers)</li>
+                <li>Apply Microsoft coding standards and best practices</li>
+                <li>Set up automated code quality checks</li>
+                <li>Avoid common naming and style violations</li>
+            </ul>
+            <p style="margin-top: 30px;"><strong>Training Duration:</strong> ~60 minutes | <strong>Level:</strong> Junior to Mid-Level</p>
+            <p><strong>📘 Primary Reference:</strong> <a href="https://docs.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions" target="_blank">Microsoft C# Coding Conventions</a></p>
+        </div>
+    </div>
+
+    <!-- Slide 2: Why Code Standards Matter -->
+    <div class="slide">
+        <h2>Why Code Standards Matter</h2>
+        <p style="font-size: 1.3em;">Consistent naming and coding standards create:</p>
+        <ul style="font-size: 1.1em;">
+            <li><strong>Readability:</strong> Code reads like a story, not a puzzle</li>
+            <li><strong>Maintainability:</strong> New developers can contribute faster</li>
+            <li><strong>Reduced Bugs:</strong> Patterns make errors more obvious</li>
+            <li><strong>Professionalism:</strong> Clean code reflects quality work</li>
+        </ul>
+        <div class="warning" style="margin-top: 40px;">
+            <strong>💡 Real Impact:</strong> A study found that code with consistent naming standards has 47% fewer bugs and is 3x easier to maintain.
+        </div>
+    </div>
+
+    <!-- Slide 3: Naming Conventions Overview -->
+    <div class="slide">
+        <h2>C# Naming Conventions</h2>
+        <h3>The Three Main Patterns</h3>
+        <table style="margin: 30px 0;">
+            <tr>
+                <th>Pattern</th>
+                <th>Use For</th>
+                <th>Example</th>
+            </tr>
+            <tr>
+                <td><code>PascalCase</code></td>
+                <td>Public APIs, Classes, Methods</td>
+                <td><code>UserService</code>, <code>GetUserAsync</code></td>
+            </tr>
+            <tr>
+                <td><code>camelCase</code></td>
+                <td>Local variables, Private fields</td>
+                <td><code>userName</code>, <code>count</code></td>
+            </tr>
+            <tr>
+                <td><code>_camelCase</code></td>
+                <td>Private fields (convention)</td>
+                <td><code>_userName</code>, <code>_logger</code></td>
+            </tr>
+        </table>
+        <div class="info" style="margin-top: 40px;">
+            <strong>🎯 Remember:</strong> Consistency is more important than which convention you choose!
+        </div>
+    </div>
+
+    <!-- Slide 4: PascalCase for Public APIs -->
+    <div class="slide">
+        <h2>PascalCase: Public APIs</h2>
+        <p>Use for: <code>public</code> and <code>internal</code> members, types, methods, properties, events</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">public class</span> <span class="type">UserRepository</span> { }
+<span class="keyword">public string</span> <span class="type">UserName</span> { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+<span class="keyword">public async Task</span>&lt;<span class="type">User</span>&gt; <span class="type">GetUserAsync</span>(<span class="keyword">int</span> id) { }
+<span class="keyword">public event</span> <span class="type">EventHandler</span>&lt;<span class="type">UserEventArgs</span>&gt; <span class="type">UserCreated</span>;</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Error: Casing</span></div>
+            <pre class="error"><code><span class="keyword">public class</span> <span class="error">userRepository</span> { }  <span class="comment">// Should be PascalCase</span>
+<span class="keyword">public string</span> <span class="error">username</span> { <span class="keyword">get</span>; <span class="keyword">set</span>; }  <span class="comment">// Should be PascalCase</span></code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 5: camelCase for Local/Private -->
+    <div class="slide">
+        <h2>camelCase: Local Variables & Private Fields</h2>
+        <p>Use for: local variables, private fields, method parameters</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">private string</span> <span class="type">userName</span>;
+<span class="keyword">private readonly ILogger</span> <span class="type">logger</span>;
+
+<span class="keyword">public void</span> <span class="type">ProcessUser</span>(<span class="keyword">int</span> userId, <span class="keyword">string</span> userName)
+{
+    <span class="keyword">var</span> result = <span class="keyword">new</span> <span class="type">List</span>&lt;<span class="type">User</span>&gt;();
+    <span class="keyword">var</span> count = result.Count;
+}</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Error: Wrong Casing</span></div>
+            <pre class="error"><code><span class="keyword">private string</span> <span class="error">UserName</span>;  <span class="comment">// Should be camelCase</span>
+<span class="keyword">private readonly ILogger</span> <span class="error">Logger</span>;  <span class="comment">// Should be camelCase</span></code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 6: Underscore Prefix Convention -->
+    <div class="slide">
+        <h2>_camelCase: Private Fields Convention</h2>
+        <p>Many teams prefix private fields with underscore to distinguish them from local variables</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">private readonly ILogger</span> <span class="type">_logger</span>;
+<span class="keyword">private string</span> <span class="type">_userName</span>;
+<span class="keyword">private int</span> <span class="type">_count</span>;
+
+<span class="keyword">public class</span> <span class="type">UserService</span>
+{
+    <span class="keyword">private readonly IRepository</span> <span class="type">_repository</span>;
+    <span class="keyword">private int</span> <span class="type">_cacheSize</span>;
+
+    <span class="keyword">public</span> <span class="type">UserService</span>(<span class="type">IRepository</span> repository)
+    {
+        <span class="type">_repository</span> = repository;
+    }
+}</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Ambiguous</span></div>
+            <pre class="error"><code><span class="keyword">private readonly ILogger</span> <span class="error">logger</span>;  <span class="comment">// Confusing when you have local 'logger'</span>
+
+<span class="keyword">public void</span> <span class="type">ProcessRequest</span>()
+{
+    <span class="keyword">var</span> logger = <span class="type">LogFactory</span>.CreateLogger();  <span class="comment">// Same name!</span>
+    <span class="type">logger</span>.LogInfo(...);  <span class="comment">// Which logger? This is confusing</span>
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 7: Interface Naming -->
+    <div class="slide">
+        <h2>Interface Naming: Prefix with 'I'</h2>
+        <p>C# convention: All interfaces start with capital <code>I</code></p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">public interface</span> <span class="type">IUserRepository</span> { }
+<span class="keyword">public interface</span> <span class="type">ILogger</span> { }
+<span class="keyword">public interface</span> <span class="type">IPaymentService</span> { }
+<span class="keyword">public interface</span> <span class="type">IDataAccess</span> { }</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Missing 'I' prefix</span></div>
+            <pre class="error"><code><span class="keyword">public interface</span> <span class="error">UserRepository</span> { }  <span class="comment">// Should be IUserRepository</span>
+<span class="keyword">public interface</span> <span class="error">Logging</span> { }  <span class="comment">// Should be ILogging</span>
+<span class="keyword">public interface</span> <span class="error">Payment</span> { }  <span class="comment">// Should be IPayment</span></code></pre>
+        </div>
+
+        <div class="warning" style="margin-top: 20px;">
+            <strong>⚠️ Why this matters:</strong> The 'I' prefix makes it immediately clear you're working with an abstraction, not a concrete class.
+        </div>
+    </div>
+
+    <!-- Slide 8: Abbreviations -->
+    <div class="slide">
+        <h2>Abbreviations: Only for Widely-Known Terms</h2>
+        
+        <table style="margin: 30px 0;">
+            <tr>
+                <th>✅ Allowed</th>
+                <th>❌ Avoid</th>
+                <th>Better Alternative</th>
+            </tr>
+            <tr>
+                <td><code>ID</code>, <code>API</code>, <code>HTTP</code>, <code>URL</code></td>
+                <td><code>usrNm</code>, <code>usrRepo</code></td>
+                <td><code>UserName</code>, <code>UserRepository</code></td>
+            </tr>
+        </table>
+
+        <div class="code-container" style="margin-top: 30px;">
+            <div class="code-label">✅ CORRECT - Widely-known abbreviations</div>
+            <pre><code><span class="keyword">public string</span> <span class="type">UserID</span> { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+<span class="keyword">public void</span> <span class="type">SendAPIRequest</span>(<span class="type">Uri</span> url) { }
+<span class="keyword">public class</span> <span class="type">HTTPClient</span> { }</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Unclear Abbreviation</span></div>
+            <pre class="error"><code><span class="keyword">public string</span> <span class="error">UsrNm</span> { <span class="keyword">get</span>; <span class="keyword">set</span>; }  <span class="comment">// What is this?</span>
+<span class="keyword">public void</span> <span class="error">ProcUsr</span>(<span class="keyword">int</span> usrId) { }  <span class="comment">// Unreadable!</span>
+<span class="keyword">public class</span> <span class="error">UsrRepo</span> { }  <span class="comment">// Use UserRepository</span></code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 9: Boolean Naming -->
+    <div class="slide">
+        <h2>Boolean Naming: Make it Ask a Question</h2>
+        <p>Boolean variables should read naturally in an if statement</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">public bool</span> <span class="type">IsValid</span> { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+<span class="keyword">public bool</span> <span class="type">HasData</span> { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+<span class="keyword">public bool</span> <span class="type">CanEdit</span> { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+<span class="keyword">private bool</span> <span class="type">_isProcessing</span>;
+
+<span class="keyword">if</span> (<span class="type">isValid</span> <span class="keyword">&&</span> <span class="type">hasData</span>)
+{
+    <span class="comment">// Clear what condition means</span>
+}</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Ambiguous</span></div>
+            <pre class="error"><code><span class="keyword">public bool</span> <span class="error">valid</span>;  <span class="comment">// Is valid? Be explicit</span>
+<span class="keyword">public bool</span> <span class="error">data</span>;   <span class="comment">// Has data? Be clear</span>
+<span class="keyword">public bool</span> <span class="error">flag</span>;   <span class="comment">// What does this mean??</span>
+
+<span class="keyword">if</span> (<span class="error">valid</span> <span class="keyword">&&</span> <span class="error">data</span>)  <span class="comment">// Unclear!</span>
+{
+    <span class="type">DoSomething</span>();
+}</code></pre>
+        </div>
+
+        <div class="success" style="margin-top: 20px;">
+            <strong>🎯 Golden Rule:</strong> When reading code, your boolean should read naturally in an if statement!
+        </div>
+    </div>
+
+    <!-- Slide 10: Method Naming -->
+    <div class="slide">
+        <h2>Method Naming: Action Verbs</h2>
+        <p>Methods should be named with verbs that describe what they do</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">public async Task</span>&lt;<span class="type">User</span>&gt; <span class="type">GetUserAsync</span>(<span class="keyword">int</span> id) { }
+<span class="keyword">public void</span> <span class="type">SendEmail</span>(<span class="keyword">string</span> to) { }
+<span class="keyword">public bool</span> <span class="type">ValidateInput</span>(<span class="keyword">string</span> input) { }
+<span class="keyword">public void</span> <span class="type">DeleteUser</span>(<span class="keyword">int</span> userId) { }
+<span class="keyword">public void</span> <span class="type">SaveChanges</span>() { }</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">No Action Verb</span></div>
+            <pre class="error"><code><span class="keyword">public async Task</span>&lt;<span class="type">User</span>&gt; <span class="error">User</span>(<span class="keyword">int</span> id) { }  <span class="comment">// No verb!</span>
+<span class="keyword">public void</span> <span class="error">Email</span>(<span class="keyword">string</span> to) { }  <span class="comment">// Noun, not verb!</span>
+<span class="keyword">public bool</span> <span class="error">Input</span>(<span class="keyword">string</span> input) { }  <span class="comment">// What does this do?</span>
+<span class="keyword">public void</span> <span class="error">UserData</span>(<span class="keyword">int</span> userId) { }  <span class="comment">// Ambiguous</span></code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 11: Async Naming -->
+    <div class="slide">
+        <h2>Async Methods: Suffix with 'Async'</h2>
+        <p>All async methods should end with "Async" to distinguish them from synchronous versions</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">public async Task</span>&lt;<span class="type">User</span>&gt; <span class="type">GetUserAsync</span>(<span class="keyword">int</span> id) { }
+<span class="keyword">public async Task</span> <span class="type">SaveChangesAsync</span>() { }
+<span class="keyword">public async Task</span>&lt;<span class="type">List</span>&lt;<span class="type">User</span>&gt;&gt; <span class="type">GetAllUsersAsync</span>() { }</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Missing Async suffix</span></div>
+            <pre class="error"><code><span class="keyword">public async Task</span>&lt;<span class="type">User</span>&gt; <span class="error">GetUser</span>(<span class="keyword">int</span> id) { }  <span class="comment">// Should be GetUserAsync</span>
+<span class="keyword">public async Task</span> <span class="error">SaveChanges</span>() { }  <span class="comment">// Should be SaveChangesAsync</span>
+
+<span class="comment">// Now you can't have both:</span>
+<span class="keyword">public</span> <span class="type">User</span> <span class="type">GetUser</span>(<span class="keyword">int</span> id) { }  <span class="comment">// Name collision!</span>
+<span class="keyword">public async Task</span>&lt;<span class="type">User</span>&gt; <span class="error">GetUser</span>(<span class="keyword">int</span> id) { }  <span class="comment">// Error: already exists</span></code></pre>
+        </div>
+
+        <div class="warning" style="margin-top: 20px;">
+            <strong>⚠️ Exception:</strong> Override methods don't add Async suffix (they inherit it from base class).
+        </div>
+    </div>
+
+    <!-- Slide 12: Code Analyzers Introduction -->
+    <div class="slide">
+        <h2>Code Analyzers & Static Analysis</h2>
+        <h3>What are Code Analyzers?</h3>
+        <p style="font-size: 1.2em;">Roslyn analyzers are libraries that inspect your code for violations, style issues, and potential bugs <strong>as you type</strong>.</p>
+        
+        <div class="info" style="margin-top: 30px;">
+            <strong>💡 Benefits:</strong>
+            <ul>
+                <li><strong>Catch errors before runtime</strong> - Find bugs in the IDE</li>
+                <li><strong>Enforce consistent style automatically</strong> - No more manual reviews for style</li>
+                <li><strong>Code review focuses on logic</strong> - Not style</li>
+                <li><strong>Onboarding is faster</strong> - Immediate feedback for new developers</li>
+            </ul>
+        </div>
+
+        <div class="code-container" style="margin-top: 30px;">
+            <pre><code><span class="comment">// Analyzer catches this BEFORE you run code:</span>
+<span class="keyword">public class</span> <span class="error">userRepository</span>  <span class="error-label">// CA1707: Identifiers should be PascalCase</span>
+{
+    <span class="keyword">private string</span> <span class="error">usrName</span>;  <span class="error-label">// CA1707: Avoid abbreviations</span>
+    
+    <span class="keyword">public async Task</span>&lt;<span class="type">User</span>&gt; <span class="error">GetUser</span>(<span class="keyword">int</span> id)  <span class="error-label">// Async suffix missing</span>
+    {
+        <span class="keyword">return await</span> <span class="type">_db</span>.Users.FindAsync(id);
+    }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 13: Built-in Analyzers -->
+    <div class="slide">
+        <h2>Built-in Analyzers</h2>
+        <p>The .NET SDK includes analyzers for common issues:</p>
+        
+        <ul style="font-size: 1.1em; margin: 30px 0;">
+            <li><strong>CA1000:</strong> Don't declare static members on generic types</li>
+            <li><strong>CA1031:</strong> Don't catch general exceptions (use specific catch)</li>
+            <li><strong>CA1062:</strong> Validate arguments (null checks)</li>
+            <li><strong>CA1707:</strong> Identifiers should not contain underscores</li>
+            <li><strong>CA2211:</strong> Non-constant fields should not be visible</li>
+            <li><strong>CA2007:</strong> Consider calling ConfigureAwait on awaited tasks</li>
+            <li><strong>CA2249:</strong> Consider using String.Contains instead of IndexOf</li>
+        </ul>
+
+        <div class="code-container" style="margin-top: 30px;">
+            <div class="code-label">Example: CA1062 - Validate arguments</div>
+            <pre class="error"><code><span class="keyword">public void</span> <span class="type">ProcessUser</span>(<span class="type">User</span> user)
+{
+    <span class="type">user</span>.Name = <span class="string">"Updated"</span>;  <span class="error-label">// Warning: CA1062 - user may be null</span>
+}
+
+<span class="keyword">public void</span> <span class="type">ProcessUser</span>(<span class="type">User</span> user)
+{
+    <span class="keyword">if</span> (<span class="type">user</span> == <span class="keyword">null</span>)  <span class="success-label">// Fixed!</span>
+    {
+        <span class="keyword">throw new ArgumentNullException</span>(<span class="string">nameof(user)</span>);
+    }
+    <span class="type">user</span>.Name = <span class="string">"Updated"</span>;
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 14: Installing Analyzers -->
+    <div class="slide">
+        <h2>Installing Code Analyzers</h2>
+        
+        <div class="code-container">
+            <div class="code-label">In your .csproj file:</div>
+            <pre><code><span class="comment">&lt;!-- Microsoft.CodeAnalysis.NetAnalyzers --&gt;</span>
+&lt;<span class="keyword">ItemGroup</span>&gt;
+  &lt;<span class="keyword">PackageReference</span> <span class="keyword">Include</span>=<span class="string">"Microsoft.CodeAnalysis.NetAnalyzers"</span> 
+                    <span class="keyword">Version</span>=<span class="string">"7.0.0"</span> /&gt;
+  
+  <span class="comment">&lt;!-- Optional: Style analyzers --&gt;</span>
+  &lt;<span class="keyword">PackageReference</span> <span class="keyword">Include</span>=<span class="string">"StyleCop.Analyzers"</span> 
+                    <span class="keyword">Version</span>=<span class="string">"1.1.118"</span> /&gt;
+&lt;/<span class="keyword">ItemGroup</span>&gt;</code></pre>
+        </div>
+
+        <div class="code-container" style="margin-top: 30px;">
+            <div class="code-label">Or via NuGet Package Manager Console:</div>
+            <pre><code>&gt; <span class="keyword">Install-Package</span> Microsoft.CodeAnalysis.NetAnalyzers
+
+<span class="comment">// Or for StyleCop (additional rules):</span>
+&gt; <span class="keyword">Install-Package</span> StyleCop.Analyzers</code></pre>
+        </div>
+
+        <div class="success" style="margin-top: 30px;">
+            <strong>✅ That's it!</strong> Analyzers run automatically in the IDE. No configuration needed!
+        </div>
+    </div>
+
+    <!-- Slide 15: .editorconfig Overview -->
+    <div class="slide">
+        <h2>Configuring Analyzers: .editorconfig</h2>
+        <p>Create an <code>.editorconfig</code> file in your project root to define coding standards</p>
+        
+        <div class="code-container">
+            <div class="code-label">.editorconfig</div>
+            <pre><code><span class="comment"># .NET Coding Conventions</span>
+<span class="keyword">root</span> = true
+
+[<span class="string">*.cs</span>]
+
+<span class="comment"># Organize usings</span>
+<span class="keyword">dotnet_sort_system_directives_first</span> = true
+<span class="keyword">dotnet_separate_import_directive_groups</span> = false
+
+<span class="comment"># Naming rules</span>
+<span class="keyword">dotnet_naming_rule.interface_should_be_begins_with_i.severity</span> = error
+<span class="keyword">dotnet_naming_rule.interface_should_be_begins_with_i.symbols</span> = interface
+<span class="keyword">dotnet_naming_rule.interface_should_be_begins_with_i.style</span> = begins_with_i
+
+<span class="comment"># Style rules</span>
+<span class="keyword">dotnet_style_object_initializer</span> = true:suggestion</code></pre>
+        </div>
+
+        <div class="info" style="margin-top: 30px;">
+            <strong>💡 What this does:</strong> Defines organization-wide coding standards. Everyone on the team gets the same rules automatically!
+        </div>
+    </div>
+
+    <!-- Slide 16: Coding Standards Introduction -->
+    <div class="slide">
+        <h2>Microsoft Coding Standards</h2>
+        <p style="font-size: 1.3em; margin-bottom: 30px;">10 Essential Practices</p>
+        
+        <ol style="font-size: 1.15em; line-height: 2;">
+            <li>Prefer 'var' for local variables</li>
+            <li>Use object initializers</li>
+            <li>Prefer null-conditional operators</li>
+            <li>Use pattern matching</li>
+            <li>Prefer expression-bodied members</li>
+            <li>Prefer interpolated strings</li>
+            <li>Order usings properly</li>
+            <li>Use 'using' statements for IDisposable</li>
+            <li>Avoid magic numbers & strings</li>
+            <li>Explicit access modifiers</li>
+        </ol>
+
+        <div class="takeaways" style="margin-top: 40px;">
+            <strong>🎯 Goal:</strong> Make your code cleaner, more readable, and consistent with Microsoft's recommended practices.
+        </div>
+    </div>
+
+    <!-- Slide 17: Prefer 'var' -->
+    <div class="slide">
+        <h2>1. Prefer 'var' for Local Variables</h2>
+        <p>Use 'var' when the type is obvious from the right side</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">var</span> users = <span class="keyword">new</span> <span class="type">List</span>&lt;<span class="type">User</span>&gt;();
+<span class="keyword">var</span> userName = <span class="string">"John"</span>;
+<span class="keyword">var</span> count = users.Count;
+<span class="keyword">var</span> result = <span class="keyword">await</span> <span class="type">GetUserAsync</span>(id);
+
+<span class="comment">// Clean and concise</span></code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Redundant</span></div>
+            <pre class="error"><code><span class="type">List</span>&lt;<span class="type">User</span>&gt; users = <span class="keyword">new</span> <span class="type">List</span>&lt;<span class="type">User</span>&gt;();  <span class="comment">// Type repeated</span>
+<span class="keyword">string</span> userName = <span class="string">"John"</span>;
+<span class="keyword">int</span> count = users.Count;</code></pre>
+        </div>
+
+        <div class="warning" style="margin-top: 20px;">
+            <strong>⚠️ Exception:</strong> Use explicit type when not obvious: <code>ICollection&lt;User&gt; users = GetUsers();</code>
+        </div>
+    </div>
+
+    <!-- Slide 18: Object Initializers -->
+    <div class="slide">
+        <h2>2. Use Object Initializers</h2>
+        <p>Initialize objects in one statement rather than property-by-property</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">var</span> user = <span class="keyword">new</span> <span class="type">User</span>
+{
+    Id = 1,
+    Name = <span class="string">"John"</span>,
+    Email = <span class="string">"john@example.com"</span>
+};</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Verbose</span></div>
+            <pre class="error"><code><span class="keyword">var</span> user = <span class="keyword">new</span> <span class="type">User</span>();
+user.Id = 1;
+user.Name = <span class="string">"John"</span>;
+user.Email = <span class="string">"john@example.com"</span>;</code></pre>
+        </div>
+
+        <div class="success" style="margin-top: 20px;">
+            <strong>💡 Benefit:</strong> Cleaner, more declarative code. Shows all properties at once.
+        </div>
+    </div>
+
+    <!-- Slide 19: Null-Conditional Operators -->
+    <div class="slide">
+        <h2>3. Prefer Null-Conditional Operators</h2>
+        <p>Use <code>?.</code> and <code>??</code> operators instead of manual null checks</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">var</span> name = user?.Name ?? <span class="string">"Unknown"</span>;
+<span class="keyword">var</span> count = users?.Count ?? 0;
+users?.ForEach(u => <span class="type">ProcessUser</span>(u));
+<span class="keyword">var</span> email = user?.Contact?.Email;  <span class="comment">// Safe chain</span></code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Verbose</span></div>
+            <pre class="error"><code><span class="keyword">string</span> name;
+<span class="keyword">if</span> (user != <span class="keyword">null</span>)
+{
+    name = user.Name;
+}
+<span class="keyword">else</span>
+{
+    name = <span class="string">"Unknown"</span>;
+}</code></pre>
+        </div>
+
+        <div class="info" style="margin-top: 20px;">
+            <strong>💡 Tip:</strong> <code>?.</code> returns null if left side is null. <code>??</code> provides a default value.
+        </div>
+    </div>
+
+    <!-- Slide 20: Pattern Matching -->
+    <div class="slide">
+        <h2>4. Use Pattern Matching</h2>
+        <p>Modern C# pattern matching (C# 7+) is cleaner than old-style type checks</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">if</span> (user <span class="keyword">is</span> <span class="type">AdminUser</span> admin)
+{
+    admin.AdminLevel = 5;
+}
+
+<span class="keyword">switch</span> (user)
+{
+    <span class="keyword">case</span> <span class="type">AdminUser</span> admin <span class="keyword">when</span> admin.Level &gt; 5:
+        <span class="keyword">return</span> admin.DoSomething();
+    <span class="keyword">case</span> <span class="type">RegularUser</span> regular:
+        <span class="keyword">return</span> regular.DoSomethingElse();
+    <span class="keyword">default</span>:
+        <span class="keyword">throw new</span> <span class="type">InvalidOperationException</span>();
+}</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Old Style</span></div>
+            <pre class="error"><code><span class="keyword">if</span> (user <span class="keyword">is</span> <span class="type">AdminUser</span>)
+{
+    ((<span class="type">AdminUser</span>)user).AdminLevel = 5;  <span class="comment">// Extra casting</span>
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 21: Expression-Bodied Members -->
+    <div class="slide">
+        <h2>5. Prefer Expression-Bodied Members</h2>
+        <p>For simple properties and methods, use expression-bodied syntax</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">public string</span> <span class="type">FullName</span> => $<span class="string">"{FirstName} {LastName}"</span>;
+<span class="keyword">public bool</span> <span class="type">IsActive</span> => Status == <span class="type">UserStatus</span>.Active;
+
+<span class="keyword">public override string ToString</span>() => <span class="type">FullName</span>;
+
+<span class="keyword">public int</span> <span class="type">Add</span>(<span class="keyword">int</span> a, <span class="keyword">int</span> b) => a + b;</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Verbose</span></div>
+            <pre class="error"><code><span class="keyword">public string</span> <span class="type">FullName</span>
+{
+    <span class="keyword">get</span> { <span class="keyword">return</span> $<span class="string">"{FirstName} {LastName}"</span>; }
+}
+
+<span class="keyword">public override string ToString</span>()
+{
+    <span class="keyword">return</span> <span class="type">FullName</span>;
+}</code></pre>
+        </div>
+
+        <div class="warning" style="margin-top: 20px;">
+            <strong>⚠️ Guideline:</strong> Only use expression-bodied members when the body is a single expression!
+        </div>
+    </div>
+
+    <!-- Slide 22: Interpolated Strings -->
+    <div class="slide">
+        <h2>6. Prefer Interpolated Strings</h2>
+        <p>Use <code>$</code> prefix for string formatting - it's cleaner than concatenation</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">var</span> message = $<span class="string">"User {userName} has {count} items"</span>;
+<span class="keyword">var</span> url = $<span class="string">"https://api.example.com/users/{userId}"</span>;
+
+<span class="comment">// Multi-line interpolation</span>
+<span class="keyword">var</span> html = $<span class="string">@"
+&lt;h1&gt;Welcome {userName}&lt;/h1&gt;
+&lt;p&gt;You have {count} notifications&lt;/p&gt;
+"</span>;</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Old Style</span></div>
+            <pre class="error"><code><span class="keyword">var</span> message = <span class="string">"User "</span> + userName + <span class="string">" has "</span> + count + <span class="string">" items"</span>;
+<span class="keyword">var</span> url = <span class="string">"https://api.example.com/users/"</span> + userId;
+
+<span class="comment">// Or String.Format (even older)</span>
+<span class="keyword">var</span> message = <span class="type">string</span>.Format(<span class="string">"User {0} has {1} items"</span>, userName, count);</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 23: Order Usings -->
+    <div class="slide">
+        <h2>7. Order Usings Properly</h2>
+        <p>System usings first, then third-party, then your project</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="comment">// 1. System.*</span>
+<span class="keyword">using</span> <span class="type">System</span>;
+<span class="keyword">using</span> <span class="type">System</span>.Collections.Generic;
+<span class="keyword">using</span> <span class="type">System</span>.Threading.Tasks;
+
+<span class="comment">// 2. Third-party</span>
+<span class="keyword">using</span> <span class="type">Microsoft</span>.EntityFrameworkCore;
+<span class="keyword">using</span> <span class="type">Microsoft</span>.Extensions.Logging;
+
+<span class="comment">// 3. Your project</span>
+<span class="keyword">using</span> <span class="type">MyProject</span>.Data;
+<span class="keyword">using</span> <span class="type">MyProject</span>.Models;</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Mixed Order</span></div>
+            <pre class="error"><code><span class="keyword">using</span> <span class="type">MyProject</span>.Models;  <span class="comment">// Wrong order</span>
+<span class="keyword">using</span> <span class="type">System</span>;
+<span class="keyword">using</span> <span class="type">Microsoft</span>.EntityFrameworkCore;
+<span class="keyword">using</span> <span class="type">System</span>.Collections.Generic;</code></pre>
+        </div>
+
+        <div class="success" style="margin-top: 20px;">
+            <strong>✅ Benefit:</strong> Cleaner, organized code. Makes unused usings obvious!
+        </div>
+    </div>
+
+    <!-- Slide 24: Using Statements -->
+    <div class="slide">
+        <h2>8. Use 'using' Statements for IDisposable</h2>
+        <p>Always use 'using' for IDisposable objects - it handles cleanup automatically</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="comment">// Modern: implicit disposal</span>
+<span class="keyword">using</span> <span class="keyword">var</span> fileStream = <span class="keyword">new</span> <span class="type">FileStream</span>(path, <span class="type">FileMode</span>.Open);
+
+<span class="comment">// Traditional: explicit block</span>
+<span class="keyword">using</span> (<span class="keyword">var</span> connection = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connectionString))
+{
+    connection.Open();
+    <span class="comment">// Connection disposed automatically</span>
+}</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Leak Risk</span></div>
+            <pre class="error"><code><span class="keyword">var</span> connection = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connectionString);
+<span class="keyword">try</span>
+{
+    connection.Open();
+    <span class="comment">// If exception, connection might not dispose!</span>
+}
+<span class="keyword">finally</span>
+{
+    connection.Dispose();  <span class="comment">// Error-prone</span>
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 25: Avoid Magic Numbers -->
+    <div class="slide">
+        <h2>9. Avoid Magic Numbers & Strings</h2>
+        <p>Always define named constants instead of hardcoded values</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">public const int</span> <span class="type">MaxRetryAttempts</span> = 3;
+<span class="keyword">public const string</span> <span class="type">DefaultDateFormat</span> = <span class="string">"yyyy-MM-dd"</span>;
+<span class="keyword">public static readonly TimeSpan</span> <span class="type">CacheExpiration</span> = <span class="type">TimeSpan</span>.FromMinutes(30);
+
+<span class="keyword">if</span> (attempts &gt; <span class="type">MaxRetryAttempts</span>)
+{
+    <span class="keyword">throw new</span> <span class="type">InvalidOperationException</span>();
+}
+
+<span class="keyword">var</span> date = <span class="type">DateTime</span>.Now.ToString(<span class="type">DefaultDateFormat</span>);</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Magic Values</span></div>
+            <pre class="error"><code><span class="keyword">if</span> (attempts &gt; 3)  <span class="comment">// What is 3?</span>
+{
+    <span class="keyword">throw new</span> <span class="type">InvalidOperationException</span>();
+}
+
+<span class="keyword">var</span> date = <span class="type">DateTime</span>.Now.ToString(<span class="string">"yyyy-MM-dd"</span>);  <span class="comment">// Repeated magic string</span>
+
+<span class="comment">// Later... someone changes it</span>
+<span class="keyword">if</span> (attempts &gt; 5)  <span class="comment">// Inconsistent with other places</span>
+{
+    <span class="error-label">Inconsistent! Should be 3</span>
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 26: Explicit Access Modifiers -->
+    <div class="slide">
+        <h2>10. Explicit Access Modifiers</h2>
+        <p>Always write <code>public</code>, <code>private</code>, etc. - don't rely on defaults</p>
+        
+        <div class="code-container">
+            <div class="code-label">✅ CORRECT</div>
+            <pre><code><span class="keyword">public class</span> <span class="type">User</span> { }
+<span class="keyword">private readonly ILogger</span> <span class="type">_logger</span>;
+<span class="keyword">protected virtual void</span> <span class="type">OnInitialized</span>() { }
+<span class="keyword">internal static</span> <span class="keyword">void</span> <span class="type">Helper</span>() { }</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-label">❌ WRONG <span class="error-label">Ambiguous</span></div>
+            <pre class="error"><code><span class="error">class</span> <span class="type">User</span> { }  <span class="comment">// What is the access level? internal</span>
+<span class="error">readonly ILogger</span> <span class="type">logger</span>;  <span class="comment">// private? internal? unclear!</span>
+<span class="error">void</span> <span class="type">Helper</span>() { }  <span class="comment">// Is this private?</span></code></pre>
+        </div>
+
+        <div class="info" style="margin-top: 20px;">
+            <strong>💡 Why:</strong> Explicit modifiers make code intentions clear. No guessing required!
+        </div>
+    </div>
+
+    <!-- Slide 27: Common Violations Intro -->
+    <div class="slide">
+        <h2>Common Violations & How to Fix</h2>
+        <p style="font-size: 1.2em;">Real examples from actual codebases</p>
+        
+        <div class="danger" style="margin-top: 30px;">
+            <strong>🔥 These violations are found in almost every legacy codebase!</strong>
+        </div>
+
+        <ul style="font-size: 1.15em; margin-top: 30px;">
+            <li>Inconsistent naming conventions</li>
+            <li>Missing Async suffix</li>
+            <li>Hungarian notation</li>
+            <li>Unclear abbreviations</li>
+            <li>Poor boolean naming</li>
+        </ul>
+    </div>
+
+    <!-- Slide 28: Violation 1 -->
+    <div class="slide">
+        <h2>Violation 1: Inconsistent Naming</h2>
+        
+        <div class="code-container">
+            <div class="code-label">❌ BEFORE - Mixed Conventions</div>
+            <pre class="error"><code><span class="keyword">public class</span> <span class="error">userService</span> { }  <span class="error-label">lowercase</span>
+<span class="keyword">public string</span> <span class="type">UserName</span> { <span class="keyword">get</span>; <span class="keyword">set</span>; }  <span class="error-label">PascalCase</span>
+<span class="keyword">private int</span> <span class="error">count</span> = 0;  <span class="error-label">camelCase</span>
+<span class="keyword">private string</span> <span class="error">_Email</span>;  <span class="error-label">_PascalCase</span>
+
+<span class="keyword">public void</span> <span class="type">procUsr</span>(<span class="keyword">int</span> usrId)  <span class="error-label">Abbreviation</span>
+{
+    <span class="keyword">var</span> usr = <span class="type">GetUsr</span>(usrId);
+    <span class="type">usr</span>.Status = <span class="keyword">true</span>;
+}</code></pre>
+        </div>
+
+        <div class="code-container" style="margin-top: 30px;">
+            <div class="code-label">✅ AFTER - Consistent Conventions</div>
+            <pre class="success"><code><span class="keyword">public class</span> <span class="type">UserService</span> { }  <span class="success-label">PascalCase</span>
+<span class="keyword">public string</span> <span class="type">UserName</span> { <span class="keyword">get</span>; <span class="keyword">set</span>; }  <span class="success-label">PascalCase</span>
+<span class="keyword">private int</span> <span class="type">_count</span> = 0;  <span class="success-label">_camelCase</span>
+<span class="keyword">private string</span> <span class="type">_email</span>;  <span class="success-label">_camelCase</span>
+
+<span class="keyword">public void</span> <span class="type">ProcessUser</span>(<span class="keyword">int</span> userId)  <span class="success-label">Full words</span>
+{
+    <span class="keyword">var</span> user = <span class="type">GetUser</span>(userId);
+    <span class="type">user</span>.Status = <span class="keyword">true</span>;
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 29: Violation 2 -->
+    <div class="slide">
+        <h2>Violation 2: Missing Async Suffix</h2>
+        
+        <div class="code-container">
+            <div class="code-label">❌ BEFORE - No Async Suffix</div>
+            <pre class="error"><code><span class="keyword">public async Task</span>&lt;<span class="type">User</span>&gt; <span class="error">GetUser</span>(<span class="keyword">int</span> id)  <span class="error-label">Missing Async</span>
+{
+    <span class="keyword">return await</span> <span class="type">_db</span>.Users.FindAsync(id);
+}
+
+<span class="keyword">public async Task</span> <span class="error">Save</span>()  <span class="error-label">Missing Async</span>
+{
+    <span class="keyword">await</span> <span class="type">_db</span>.SaveChangesAsync();
+}
+
+<span class="comment">// Problem: Can't have sync version with same name</span>
+<span class="keyword">public</span> <span class="type">User</span> <span class="error">GetUser</span>(<span class="keyword">int</span> id)  <span class="error-label">Name collision!</span>
+{
+    <span class="keyword">return</span> <span class="type">_db</span>.Users.Find(id);
+}</code></pre>
+        </div>
+
+        <div class="code-container" style="margin-top: 30px;">
+            <div class="code-label">✅ AFTER - Proper Async Naming</div>
+            <pre class="success"><code><span class="keyword">public async Task</span>&lt;<span class="type">User</span>&gt; <span class="type">GetUserAsync</span>(<span class="keyword">int</span> id)  <span class="success-label">Has Async suffix</span>
+{
+    <span class="keyword">return await</span> <span class="type">_db</span>.Users.FindAsync(id);
+}
+
+<span class="keyword">public async Task</span> <span class="type">SaveAsync</span>()  <span class="success-label">Has Async suffix</span>
+{
+    <span class="keyword">await</span> <span class="type">_db</span>.SaveChangesAsync();
+}
+
+<span class="comment">// Now can have sync version too</span>
+<span class="keyword">public</span> <span class="type">User</span> <span class="type">GetUser</span>(<span class="keyword">int</span> id)  <span class="success-label">No collision</span>
+{
+    <span class="keyword">return</span> <span class="type">_db</span>.Users.Find(id);
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 30: Violation 3 -->
+    <div class="slide">
+        <h2>Violation 3: Hungarian Notation</h2>
+        <p style="font-size: 1.1em;">Prefixing variable names with type abbreviations (str, int, lst, etc.)</p>
+        
+        <div class="code-container">
+            <div class="code-label">❌ BEFORE - Hungarian Notation</div>
+            <pre class="error"><code><span class="keyword">string</span> <span class="error">strUserName</span>;
+<span class="keyword">int</span> <span class="error">intCount</span>;
+<span class="type">List</span>&lt;<span class="type">User</span>&gt; <span class="error">lstUsers</span>;
+<span class="keyword">DateTime</span> <span class="error">dtStartDate</span>;
+<span class="keyword">bool</span> <span class="error">bIsValid</span>;
+
+<span class="keyword">public void</span> <span class="type">ProcessData</span>(<span class="type">List</span>&lt;<span class="type">string</span>&gt; <span class="error">lstData</span>)
+{
+    <span class="keyword">int</span> <span class="error">intTotal</span> = 0;
+    <span class="keyword">foreach</span> (<span class="keyword">string</span> <span class="error">strItem</span> <span class="keyword">in</span> <span class="error">lstData</span>)
+    {
+        <span class="error">intTotal</span> += <span class="error">strItem</span>.Length;
+    }
+}</code></pre>
+        </div>
+
+        <div class="code-container" style="margin-top: 30px;">
+            <div class="code-label">✅ AFTER - Descriptive Names</div>
+            <pre class="success"><code><span class="keyword">string</span> <span class="type">userName</span>;
+<span class="keyword">int</span> <span class="type">count</span>;
+<span class="type">List</span>&lt;<span class="type">User</span>&gt; <span class="type">users</span>;
+<span class="keyword">DateTime</span> <span class="type">startDate</span>;
+<span class="keyword">bool</span> <span class="type">isValid</span>;
+
+<span class="keyword">public void</span> <span class="type">ProcessData</span>(<span class="type">List</span>&lt;<span class="keyword">string</span>&gt; <span class="type">data</span>)
+{
+    <span class="keyword">int</span> <span class="type">total</span> = 0;
+    <span class="keyword">foreach</span> (<span class="keyword">string</span> <span class="type">item</span> <span class="keyword">in</span> <span class="type">data</span>)
+    {
+        <span class="type">total</span> += <span class="type">item</span>.Length;
+    }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 31: Violation 4 -->
+    <div class="slide">
+        <h2>Violation 4: Unclear Abbreviations</h2>
+        
+        <div class="code-container">
+            <div class="code-label">❌ BEFORE - Abbreviations</div>
+            <pre class="error"><code><span class="keyword">public void</span> <span class="error">CrtUsr</span>(<span class="error">UsrInfo</span> usr)  <span class="error-label">What is CrtUsr?</span>
+{
+    <span class="comment">// ...</span>
+}
+
+<span class="keyword">public class</span> <span class="error">UsrRepo</span> { }  <span class="error-label">Abbreviated</span>
+<span class="keyword">private DateTime</span> <span class="error">dtStrtDt</span>;  <span class="error-label">Confusing</span>
+
+<span class="keyword">var</span> <span class="error">usrCnt</span> = <span class="type">GetUsrCnt</span>();  <span class="comment">// What?</span>
+<span class="keyword">var</span> <span class="error">prdLst</span> = <span class="type">GetPrdLst</span>();  <span class="comment">// Unclear!</span></code></pre>
+        </div>
+
+        <div class="code-container" style="margin-top: 30px;">
+            <div class="code-label">✅ AFTER - Full Words</div>
+            <pre class="success"><code><span class="keyword">public void</span> <span class="type">CreateUser</span>(<span class="type">UserInfo</span> user)  <span class="success-label">Clear!</span>
+{
+    <span class="comment">// ...</span>
+}
+
+<span class="keyword">public class</span> <span class="type">UserRepository</span> { }  <span class="success-label">Full words</span>
+<span class="keyword">private DateTime</span> <span class="type">startDate</span>;  <span class="success-label">Readable</span>
+
+<span class="keyword">var</span> <span class="type">userCount</span> = <span class="type">GetUserCount</span>();  <span class="comment">// Crystal clear</span>
+<span class="keyword">var</span> <span class="type">productList</span> = <span class="type">GetProductList</span>();  <span class="comment">// Understandable!</span></code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 32: Violation 5 -->
+    <div class="slide">
+        <h2>Violation 5: Poor Boolean Naming</h2>
+        
+        <div class="code-container">
+            <div class="code-label">❌ BEFORE - Ambiguous Booleans</div>
+            <pre class="error"><code><span class="keyword">public bool</span> <span class="error">valid</span>;  <span class="error-label">Not a question</span>
+<span class="keyword">public bool</span> <span class="error">data</span>;   <span class="error-label">Vague</span>
+<span class="keyword">private bool</span> <span class="error">flag</span>;   <span class="error-label">What does this mean?</span>
+<span class="keyword">public bool</span> <span class="error">done</span>;   <span class="error-label">Unclear</span>
+
+<span class="keyword">if</span> (<span class="error">valid</span> <span class="keyword">&&</span> <span class="error">data</span>)  <span class="comment">// What is this?</span>
+{
+    <span class="type">ProcessFile</span>();
+}
+
+<span class="keyword">if</span> (<span class="error">flag</span>)  <span class="comment">// Flag for what??</span>
+{
+    <span class="type">DoSomething</span>();
+}</code></pre>
+        </div>
+
+        <div class="code-container" style="margin-top: 30px;">
+            <div class="code-label">✅ AFTER - Question Format</div>
+            <pre class="success"><code><span class="keyword">public bool</span> <span class="type">IsValid</span>;  <span class="success-label">Asks a question</span>
+<span class="keyword">public bool</span> <span class="type">HasData</span>;  <span class="success-label">Clear meaning</span>
+<span class="keyword">private bool</span> <span class="type">IsProcessing</span>;  <span class="success-label">Self-documenting</span>
+<span class="keyword">public bool</span> <span class="type">IsComplete</span>;  <span class="success-label">Clear state</span>
+
+<span class="keyword">if</span> (<span class="type">isValid</span> <span class="keyword">&&</span> <span class="type">hasData</span>)  <span class="comment">// Reads naturally!</span>
+{
+    <span class="type">ProcessFile</span>();
+}
+
+<span class="keyword">if</span> (<span class="type">isProcessing</span>)  <span class="comment">// Obvious meaning</span>
+{
+    <span class="type">DoSomething</span>();
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide 33: Pipeline Setup Intro -->
+    <div class="slide">
+        <h2>Setting Up Code Quality Pipeline</h2>
+        <p style="font-size: 1.2em;">5 Simple Steps to Automate Code Standards</p>
+        
+        <ol style="font-size: 1.15em; line-height: 2; margin: 30px 0;">
+            <li>Install analyzers in .csproj</li>
+            <li>Configure .editorconfig for your standards</li>
+            <li>Enable warnings as errors in CI</li>
+            <li>Add pre-commit hook (optional)</li>
+            <li>Configure enterprise tools (optional)</li>
+        </ol>
+
+        <div class="takeaways" style="margin-top: 40px;">
+            <strong>🎯 Goal:</strong> Catch violations BEFORE they get into your repository!
+        </div>
+    </div>
+
+    <!-- Slide 34: Step 1 Install -->
+    <div class="slide">
+        <h2>Step 1: Install Analyzers</h2>
+        
+        <div class="code-container">
+            <div class="code-label">In your .csproj file:</div>
+            <pre><code>&lt;<span class="keyword">ItemGroup</span>&gt;
+  &lt;<span class="keyword">PackageReference</span> <span class="keyword">Include</span>=<span class="string">"Microsoft.CodeAnalysis.NetAnalyzers"</span> 
+                    <span class="keyword">Version</span>=<span class="string">"7.0.0"</span> /&gt;
+&lt;/<span class="keyword">ItemGroup</span>&gt;</code></pre>
+        </div>
+
+        <div class="success" style="margin-top: 30px;">
+            <strong>✅ Done!</strong> Analyzers now run automatically in Visual Studio, VS Code, Rider, etc.
+        </div>
+
+        <div class="info" style="margin-top: 20px;">
+            <strong>💡 Pro Tip:</strong> Add to <code>Directory.Build.props</code> to apply to all projects in solution.
+        </div>
+    </div>
+
+    <!-- Slide 35: Step 2 EditorConfig -->
+    <div class="slide">
+        <h2>Step 2: Configure .editorconfig</h2>
+        <p>Create <code>.editorconfig</code> in project root to define your team's standards</p>
+        
+        <div class="code-container">
+            <div class="code-label">Minimal .editorconfig:</div>
+            <pre><code><span class="keyword">root</span> = true
+
+[<span class="string">*.cs</span>]
+
+<span class="comment"># Enforce naming rules</span>
+<span class="keyword">dotnet_naming_rule.interface_should_be_begins_with_i.severity</span> = error
+<span class="keyword">dotnet_naming_rule.interface_should_be_begins_with_i.symbols</span> = interface
+<span class="keyword">dotnet_naming_rule.interface_should_be_begins_with_i.style</span> = begins_with_i
+
+<span class="comment"># Formatting</span>
+<span class="keyword">indent_size</span> = 4
+<span class="keyword">csharp_new_line_before_open_brace</span> = all</code></pre>
+        </div>
+
+        <div class="info" style="margin-top: 20px;">
+            <strong>💡 What this does:</strong> Everyone gets consistent code formatting. No more style arguments in PRs!
+        </div>
+    </div>
+
+    <!-- Slide 36: Step 3 CI -->
+    <div class="slide">
+        <h2>Step 3: Enable Warnings as Errors</h2>
+        <p>Fail builds in CI when violations are found</p>
+        
+        <div class="code-container">
+            <div class="code-label">In .csproj or Directory.Build.props:</div>
+            <pre><code>&lt;<span class="keyword">PropertyGroup</span>&gt;
+  &lt;<span class="keyword">TreatWarningsAsErrors</span>&gt;true&lt;/<span class="keyword">TreatWarningsAsErrors</span>&gt;
+  &lt;<span class="keyword">EnforceCodeStyleInBuild</span>&gt;true&lt;/<span class="keyword">EnforceCodeStyleInBuild</span>&gt;
+&lt;/<span class="keyword">PropertyGroup</span>&gt;</code></pre>
+        </div>
+
+        <div class="code-container" style="margin-top: 20px;">
+            <div class="code-label">Or in CI pipeline (Azure DevOps, GitHub Actions, etc.):</div>
+            <pre><code><span class="keyword">dotnet</span> build --configuration Release /warnaserror
+
+<span class="comment"># This will fail if any violations exist!</span></code></pre>
+        </div>
+
+        <div class="danger" style="margin-top: 20px;">
+            <strong>⚠️ Effect:</strong> PRs with violations can't be merged. Quality enforced!
+        </div>
+    </div>
+
+    <!-- Slide 37: Step 4 Pre-commit -->
+    <div class="slide">
+        <h2>Step 4: Pre-commit Hook (Optional)</h2>
+        <p>Automatically format code before commits</p>
+        
+        <div class="code-container">
+            <div class="code-label">Run before committing:</div>
+            <pre><code><span class="comment"># Format all files</span>
+<span class="keyword">dotnet</span> format
+
+<span class="comment"># Or for specific project</span>
+<span class="keyword">dotnet</span> format ProjectName.csproj
+
+<span class="comment"># Add to pre-commit hook (.git/hooks/pre-commit):</span>
+<span class="keyword">#!/bin/bash
+</span>dotnet format
+git add .</code></pre>
+        </div>
+
+        <div class="success" style="margin-top: 30px;">
+            <strong>✅ Result:</strong> Code is auto-formatted according to .editorconfig on every commit!
+        </div>
+    </div>
+
+    <!-- Slide 38: Step 5 Enterprise -->
+    <div class="slide">
+        <h2>Step 5: Enterprise Tools (Optional)</h2>
+        <p>Advanced code quality analysis for larger teams</p>
+        
+        <table style="margin: 30px 0;">
+            <tr>
+                <th>Tool</th>
+                <th>Purpose</th>
+                <th>When to Use</th>
+            </tr>
+            <tr>
+                <td><strong>SonarQube</strong></td>
+                <td>Enterprise code quality</td>
+                <td>Large teams, compliance requirements</td>
+            </tr>
+            <tr>
+                <td><strong>GitHub CodeQL</strong></td>
+                <td>Security vulnerability scanning</td>
+                <td>Open source or GitHub Enterprise</td>
+            </tr>
+            <tr>
+                <td><strong>ReSharper</strong></td>
+                <td>Advanced refactoring & analysis</td>
+                <td>Individual developers, refactoring</td>
+            </tr>
+            <tr>
+                <td><strong>SonarLint</strong></td>
+                <td>Real-time IDE feedback</td>
+                <td>All developers, immediate feedback</td>
+            </tr>
+        </table>
+
+        <div class="info" style="margin-top: 30px;">
+            <strong>💡 Start simple:</strong> Use built-in analyzers first. Add enterprise tools as you grow!
+        </div>
+    </div>
+
+    <!-- Slide 39: Best Practices Checklist -->
+    <div class="slide">
+        <h2>Best Practices Checklist</h2>
+        <div class="success">
+            <h3>✅ 10 Golden Rules</h3>
+            <ul class="checklist">
+                <li>Use PascalCase for public APIs (classes, methods, properties)</li>
+                <li>Use camelCase for private fields (consider underscore prefix)</li>
+                <li>Prefix interfaces with 'I'</li>
+                <li>Suffix async methods with 'Async'</li>
+                <li>Boolean names should read as questions (Is, Has, Can)</li>
+                <li>Use meaningful, descriptive names (avoid abbreviations)</li>
+                <li>Prefer 'var' when type is obvious</li>
+                <li>Configure and use code analyzers</li>
+                <li>Follow .editorconfig conventions</li>
+                <li>Review and update standards regularly</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Slide 40: References -->
+    <div class="slide">
+        <h2>References & Resources</h2>
+        
+        <h3>📘 Microsoft Documentation</h3>
+        <ul>
+            <li><a href="https://docs.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions" target="_blank">C# Coding Conventions</a></li>
+            <li><a href="https://docs.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview" target="_blank">Code Analysis Overview</a></li>
+            <li><a href="https://docs.microsoft.com/en-us/dotnet/core/tools/code-analysis-rules" target="_blank">Code Analysis Rules</a></li>
+        </ul>
+
+        <h3>📚 Community Resources</h3>
+        <ul>
+            <li><a href="https://github.com/DotNetAnalyzers/StyleCopAnalyzers" target="_blank">StyleCop.Analyzers</a> - Additional style rules</li>
+            <li><a href="https://editorconfig.org/" target="_blank">EditorConfig</a> - Cross-editor config format</li>
+            <li>Stephen Cleary's Blog - C# Best Practices</li>
+        </ul>
+
+        <h3>🛠️ Tools</h3>
+        <ul>
+            <li><strong>dotnet format:</strong> Auto-format code to match .editorconfig</li>
+            <li><strong>SonarLint:</strong> Real-time code quality feedback in IDE</li>
+            <li><strong>ReSharper:</strong> Advanced refactoring and code analysis</li>
+            <li><strong>Roslyn Analyzers:</strong> Built-in .NET code analysis</li>
+        </ul>
+    </div>
+
+    <!-- Slide 41: Summary -->
+    <div class="slide">
+        <h2>Summary & Key Takeaways</h2>
+        
+        <div class="takeaways" style="font-size: 1.2em;">
+            <p><strong>✓ Consistency is King:</strong> Pick a convention and stick to it</p>
+            <p><strong>✓ Automate Everything:</strong> Let analyzers catch violations</p>
+            <p><strong>✓ Readability First:</strong> Code is read 10x more than written</p>
+            <p><strong>✓ Evolve Standards:</strong> Review and update conventions regularly</p>
+        </div>
+
+        <div style="margin-top: 40px;">
+            <h3>Remember:</h3>
+            <ul style="font-size: 1.15em;">
+                <li>Naming conventions make code self-documenting</li>
+                <li>Code analyzers enforce standards automatically</li>
+                <li>Microsoft guidelines are tested and proven</li>
+                <li>Good code standards reduce bugs by ~50%</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Slide 42: Q&A -->
+    <div class="slide">
+        <h1>Questions?</h1>
+        <div style="text-align: center; margin-top: 100px; font-size: 2em;">
+            💬
+        </div>
+        <div class="takeaways" style="margin-top: 60px;">
+            <p style="font-size: 1.3em;"><strong>📚 Assignment:</strong> Review your current codebase and create a <code>.editorconfig</code> file with your team's coding standards. Apply one fix across all files.</p>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">📋 Slides</div>
+        <div class="sidebar-content" id="sidebar-content"></div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+    </div>
+
+    <script>
+        // Slide titles for sidebar
+        const slideTitles = [
+            "Title & Objectives",
+            "Why Code Standards Matter",
+            "Naming Conventions Overview",
+            "PascalCase: Public APIs",
+            "camelCase: Local/Private",
+            "Underscore Prefix (_camelCase)",
+            "Interface Naming ('I' Prefix)",
+            "Abbreviations",
+            "Boolean Naming",
+            "Method Naming (Action Verbs)",
+            "Async Methods ('Async' Suffix)",
+            "Code Analyzers Intro",
+            "Built-in Analyzers",
+            "Installing Analyzers",
+            ".editorconfig Overview",
+            "Coding Standards Intro",
+            "1. Prefer 'var'",
+            "2. Object Initializers",
+            "3. Null-Conditional Operators",
+            "4. Pattern Matching",
+            "5. Expression-Bodied Members",
+            "6. Interpolated Strings",
+            "7. Order Usings",
+            "8. Using Statements for IDisposable",
+            "9. Avoid Magic Numbers",
+            "10. Explicit Access Modifiers",
+            "Common Violations Intro",
+            "Violation 1: Inconsistent Naming",
+            "Violation 2: Missing Async Suffix",
+            "Violation 3: Hungarian Notation",
+            "Violation 4: Unclear Abbreviations",
+            "Violation 5: Poor Boolean Naming",
+            "Pipeline Setup Intro",
+            "Step 1: Install Analyzers",
+            "Step 2: Configure .editorconfig",
+            "Step 3: Enable Warnings as Errors",
+            "Step 4: Pre-commit Hook",
+            "Step 5: Enterprise Tools",
+            "Best Practices Checklist",
+            "References & Resources",
+            "Summary & Takeaways",
+            "Questions & Assignment"
+        ];
+
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const sidebarContent = document.getElementById('sidebar-content');
+
+        // Initialize sidebar
+        function initializeSidebar() {
+            slides.forEach((slide, index) => {
+                const item = document.createElement('div');
+                item.className = 'sidebar-item';
+                item.innerHTML = `<span class="sidebar-item-number">${index + 1}</span><span>${slideTitles[index]}</span>`;
+                item.onclick = () => goToSlide(index);
+                sidebarContent.appendChild(item);
+            });
+        }
+
+        function goToSlide(n) {
+            if (n < 0 || n >= totalSlides) return;
+            showSlide(n);
+        }
+
+        function showSlide(n) {
+            // Remove active from old slide
+            const oldSlide = slides[currentSlide];
+            const oldSidebarItem = document.querySelectorAll('.sidebar-item')[currentSlide];
+            
+            if (oldSlide) oldSlide.classList.remove('active');
+            if (oldSidebarItem) oldSidebarItem.classList.remove('active');
+            
+            // Set new slide
+            currentSlide = n;
+            
+            // Add active to new slide
+            const newSlide = slides[currentSlide];
+            const newSidebarItem = document.querySelectorAll('.sidebar-item')[currentSlide];
+            
+            if (newSlide) newSlide.classList.add('active');
+            if (newSidebarItem) newSidebarItem.classList.add('active');
+            
+            // Update buttons
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = false;
+            
+            // Update counter
+            document.getElementById('slide-num').textContent = currentSlide + 1;
+            document.getElementById('total-slides').textContent = totalSlides;
+
+            // Scroll sidebar item into view
+            if (newSidebarItem) {
+                newSidebarItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+        }
+
+        function changeSlide(n) {
+            const newIndex = currentSlide + n;
+            if (newIndex < 0 || newIndex >= totalSlides) return;
+            showSlide(newIndex);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (e.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // Initialize
+        initializeSidebar();
+        showSlide(0);
+    </script>
+</body>
+</html>

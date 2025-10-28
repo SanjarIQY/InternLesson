@@ -1,0 +1,24 @@
+# Visual Studio / Visual Studio Code
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build results
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+
+# Temporary files
+*.tmp
+*.log
+*.cache
+
